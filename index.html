@@ -278,12 +278,15 @@ const defaultClues = [
 ];
 const finalDefaultQ = "This 2018 Marvel film became the first superhero movie nominated for the Academy Award for Best Picture. Name the film.";
 const finalDefaultA = "Black Panther.";
-const VERSION = "jeopardy-final-v4";
+const LEGACY_VERSION = "jeopardy-final-v4";
+const VERSION = "jeopardy-final-v5";
 let savedVersion = localStorage.getItem("jpy_version");
-let teams = savedVersion===VERSION ? safeParse("jpy_teams",defaultTeams) : structuredClone(defaultTeams);
-let clues = savedVersion===VERSION ? safeParse("jpy_clues",defaultClues) : structuredClone(defaultClues);
-let finalQ = savedVersion===VERSION ? (localStorage.getItem("jpy_finalq") ?? finalDefaultQ) : finalDefaultQ;
-let finalA = savedVersion===VERSION ? (localStorage.getItem("jpy_finala") ?? finalDefaultA) : finalDefaultA;
+let teams = (savedVersion===VERSION || savedVersion===LEGACY_VERSION) ? safeParse("jpy_teams",defaultTeams) : structuredClone(defaultTeams);
+let clues = savedVersion===VERSION ? safeParse("jpy_clues",defaultClues)
+ : savedVersion===LEGACY_VERSION ? (()=>{const existing=safeParse("jpy_clues",defaultClues);const missing=defaultClues.filter(d=>!existing.some(c=>c.cat===d.cat&&c.value===d.value));return [...existing,...structuredClone(missing)]})()
+ : structuredClone(defaultClues);
+let finalQ = (savedVersion===VERSION || savedVersion===LEGACY_VERSION) ? (localStorage.getItem("jpy_finalq") ?? finalDefaultQ) : finalDefaultQ;
+let finalA = (savedVersion===VERSION || savedVersion===LEGACY_VERSION) ? (localStorage.getItem("jpy_finala") ?? finalDefaultA) : finalDefaultA;
 let selectedTeam = 0, activeClue = null, activeWager = null;
 const $ = id => document.getElementById(id);
 const money = n => "$"+Number(n||0).toLocaleString();
