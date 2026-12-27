@@ -295,11 +295,11 @@ const defaultDoubleClues = [
  {cat:"Sports & Superstars",value:600,q:"This NFL team is known as “America's Team.”",a:"The Dallas Cowboys."},
  {cat:"Sports & Superstars",value:800,q:"This gymnast became the most decorated gymnast in World Championship history.",a:"Simone Biles."},
  {cat:"Sports & Superstars",value:1000,q:"This boxer was nicknamed “The Greatest” and defeated George Foreman in the Rumble in the Jungle.",a:"Muhammad Ali."},
- {cat:"That's the Year!",value:200,q:"Instagram officially launched to the public in this year.",a:"2010."},
- {cat:"That's the Year!",value:400,q:"Beyoncé released her self-titled surprise visual album in this year.",a:"2013."},
- {cat:"That's the Year!",value:600,q:"The first iPhone was released in this year.",a:"2007."},
- {cat:"That's the Year!",value:800,q:"Barack Obama was first elected President of the United States in this year.",a:"2008."},
- {cat:"That's the Year!",value:1000,q:"This year saw the release of “Black Panther,” “Incredibles 2,” and “Avengers: Infinity War.”",a:"2018."},
+ {cat:"Celebrity Couples",value:200,q:"This music power couple includes the rapper known as Hov and the singer behind “Single Ladies.”",a:"Jay-Z and Beyoncé."},
+ {cat:"Celebrity Couples",value:400,q:"This rapper and reality personality became widely known as a viral, often turbulent duo.",a:"Blueface and Chrisean Rock."},
+ {cat:"Celebrity Couples",value:600,q:"Name the actress from Euphoria and the British actor who plays Spider-Man.",a:"Zendaya and Tom Holland."},
+ {cat:"Celebrity Couples",value:800,q:"This Love Island USA Season 7 pair became known by a fan-created nickname combining their names. Name both people.",a:"Olandria Carthen and Nic Vansteenberghe."},
+ {cat:"Celebrity Couples",value:1000,q:"This music power couple includes the singer of “Diamonds” and the rapper behind “Praise the Lord (Da Shine).”",a:"Rihanna and A$AP Rocky."},
  {cat:"Who Said That?",value:200,q:"“Bye, Felicia.”",a:"Craig, played by Ice Cube, in Friday."},
  {cat:"Who Said That?",value:400,q:"“I said what I said.”",a:"NeNe Leakes on The Real Housewives of Atlanta."},
  {cat:"Who Said That?",value:600,q:"“I'm Rick James, bitch!”",a:"Dave Chappelle portraying Rick James on Chappelle's Show."},
@@ -316,17 +316,27 @@ const finalDefaultA = "Black Panther.";
 const LEGACY_VERSION = "jeopardy-final-v4";
 const PREVIOUS_VERSION = "jeopardy-final-v5";
 const PREVIOUS_VERSION2 = "jeopardy-final-v6";
-const VERSION = "jeopardy-final-v7";
+const PREVIOUS_VERSION3 = "jeopardy-final-v7";
+const VERSION = "jeopardy-final-v8";
 let savedVersion = localStorage.getItem("jpy_version");
-let teams = [VERSION,PREVIOUS_VERSION2,PREVIOUS_VERSION,LEGACY_VERSION].includes(savedVersion) ? safeParse("jpy_teams",defaultTeams) : structuredClone(defaultTeams);
-let round1Clues = [VERSION,PREVIOUS_VERSION2,PREVIOUS_VERSION].includes(savedVersion) ? safeParse("jpy_clues",defaultClues)
+let teams = [VERSION,PREVIOUS_VERSION3,PREVIOUS_VERSION2,PREVIOUS_VERSION,LEGACY_VERSION].includes(savedVersion) ? safeParse("jpy_teams",defaultTeams) : structuredClone(defaultTeams);
+let round1Clues = [VERSION,PREVIOUS_VERSION3,PREVIOUS_VERSION2,PREVIOUS_VERSION].includes(savedVersion) ? safeParse("jpy_clues",defaultClues)
  : savedVersion===LEGACY_VERSION ? (()=>{const existing=safeParse("jpy_clues",defaultClues);const missing=defaultClues.filter(d=>!existing.some(c=>c.cat===d.cat&&c.value===d.value));return [...existing,...structuredClone(missing)]})()
  : structuredClone(defaultClues);
-let round2Clues = savedVersion===VERSION ? safeParse("jpy_clues_r2",defaultDoubleClues) : structuredClone(defaultDoubleClues);
-let currentRound = [VERSION,PREVIOUS_VERSION2].includes(savedVersion) ? safeParse("jpy_round",1) : 1;
+let round2Clues;
+if(savedVersion===VERSION) round2Clues=safeParse("jpy_clues_r2",defaultDoubleClues);
+else if(savedVersion===PREVIOUS_VERSION3){
+ const savedRound2=safeParse("jpy_clues_r2",defaultDoubleClues);
+ const yearIndex=savedRound2.findIndex(c=>c.cat==="That's the Year!");
+ const kept=savedRound2.filter(c=>c.cat!=="That's the Year!");
+ const insertAt=yearIndex<0?kept.length:Math.min(yearIndex,kept.length);
+ const newCouples=structuredClone(defaultDoubleClues.filter(c=>c.cat==="Celebrity Couples"));
+ round2Clues=[...kept.slice(0,insertAt),...newCouples,...kept.slice(insertAt)];
+}else round2Clues=structuredClone(defaultDoubleClues);
+let currentRound = [VERSION,PREVIOUS_VERSION3,PREVIOUS_VERSION2].includes(savedVersion) ? safeParse("jpy_round",1) : 1;
 let clues = currentRound===2 ? round2Clues : round1Clues;
-let finalQ = [VERSION,PREVIOUS_VERSION2,PREVIOUS_VERSION,LEGACY_VERSION].includes(savedVersion) ? (localStorage.getItem("jpy_finalq") ?? finalDefaultQ) : finalDefaultQ;
-let finalA = [VERSION,PREVIOUS_VERSION2,PREVIOUS_VERSION,LEGACY_VERSION].includes(savedVersion) ? (localStorage.getItem("jpy_finala") ?? finalDefaultA) : finalDefaultA;
+let finalQ = [VERSION,PREVIOUS_VERSION3,PREVIOUS_VERSION2,PREVIOUS_VERSION,LEGACY_VERSION].includes(savedVersion) ? (localStorage.getItem("jpy_finalq") ?? finalDefaultQ) : finalDefaultQ;
+let finalA = [VERSION,PREVIOUS_VERSION3,PREVIOUS_VERSION2,PREVIOUS_VERSION,LEGACY_VERSION].includes(savedVersion) ? (localStorage.getItem("jpy_finala") ?? finalDefaultA) : finalDefaultA;
 let selectedTeam = 0, activeClue = null, activeWager = null;
 const $ = id => document.getElementById(id);
 const money = n => "$"+Number(n||0).toLocaleString();
